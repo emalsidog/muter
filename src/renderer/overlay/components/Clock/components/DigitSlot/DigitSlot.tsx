@@ -35,9 +35,9 @@ function DigitSlot({ char, id }: Props) {
       <AnimatePresence initial={false}>
         <motion.span
           key={`${id}-${char}`}
-          initial={{ y: '100%' }}
+          initial={{ y: '-100%' }}
           animate={{ y: '0%' }}
-          exit={{ y: '-100%' }}
+          exit={{ y: '100%' }}
           transition={{ duration: 0.25, ease: 'easeInOut' }}
           style={{
             display: 'block',
