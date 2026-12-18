@@ -1,22 +1,23 @@
 import { globalShortcut } from 'electron';
 
-import { settingsStore } from '../store';
+import { store } from '../store';
 
 import { MuterApiController } from 'main/muter-api/muter-api.controller';
 import { AppStateController } from 'main/app-state/app-state.controller';
 import { StatsController } from 'main/stats/stats.controller';
+import { OverlayWindowController } from 'main/overlay-window/overlay-window.controller';
+import { Process } from 'common/types';
 
 export class KeybindingsController {
   constructor(
     private appStateController: AppStateController,
     private muterApiController: MuterApiController,
+    private overlayWindowController: OverlayWindowController,
     private statsController: () => StatsController,
   ) {}
 
   unregisterMuteSelectedProcesses() {
-    const keybinding = settingsStore.get(
-      'settings.keybindings.muteSelectedProcesses',
-    );
+    const keybinding = store.get('settings').keybindings.muteSelectedProcesses;
 
     if (!keybinding) {
       return;
@@ -28,9 +29,8 @@ export class KeybindingsController {
   }
 
   unregisterMuteCurrentActiveProcess() {
-    const keybinding = settingsStore.get(
-      'settings.keybindings.muteCurrentActiveProcess',
-    );
+    const keybinding =
+      store.get('settings').keybindings.muteCurrentActiveProcess;
 
     if (!keybinding) {
       return;
@@ -43,9 +43,8 @@ export class KeybindingsController {
 
   registerMuteSelectedProcesses() {
     try {
-      const keybinding = settingsStore.get(
-        'settings.keybindings.muteSelectedProcesses',
-      );
+      const keybinding =
+        store.get('settings').keybindings.muteSelectedProcesses;
 
       if (!keybinding) {
         return;
@@ -57,20 +56,11 @@ export class KeybindingsController {
 
       globalShortcut.register(keybinding, async () => {
         const processes = this.appStateController.get('processes');
-        const selectedProcesses = settingsStore.get('selectedProcesses');
+        const selectedProcesses = store.get('selectedProcesses');
 
-        Object.entries(processes).forEach(([processName, process]) => {
+        Object.entries(processes).forEach(async ([processName, process]) => {
           if (selectedProcesses.includes(processName)) {
-            this.muterApiController.muteProcess(processName);
-
-            let processTitle =
-              process.product || process.mainWindowTitle || process.processName;
-
-            this.statsController().updateStats({
-              processName,
-              processIcon: process.icon,
-              processTitle,
-            });
+            await this.mute(process);
           }
         });
       });
@@ -81,9 +71,8 @@ export class KeybindingsController {
 
   registerMuteCurrentActiveProcess() {
     try {
-      const keybinding = settingsStore.get(
-        'settings.keybindings.muteCurrentActiveProcess',
-      );
+      const keybinding =
+        store.get('settings').keybindings.muteCurrentActiveProcess;
 
       if (!keybinding) {
         return;
@@ -98,20 +87,8 @@ export class KeybindingsController {
         const processes = this.appStateController.get('processes');
 
         if (Object.keys(processes).includes(activeProcess.processName)) {
-          await this.muterApiController.muteProcess(activeProcess.processName);
-
-          const processToMute = processes[activeProcess.processName];
-
-          let processTitle =
-            processToMute.product ||
-            processToMute.mainWindowTitle ||
-            processToMute.processName;
-
-          this.statsController().updateStats({
-            processName: activeProcess.processName,
-            processIcon: processToMute.icon,
-            processTitle,
-          });
+          const process = processes[activeProcess.processName];
+          await this.mute(process);
         }
       });
     } catch (error) {
@@ -126,5 +103,27 @@ export class KeybindingsController {
 
   unregisterAll() {
     globalShortcut.unregisterAll();
+  }
+
+  private async mute(process: Process) {
+    const { pid, product, mainWindowTitle, processName, icon, muted } = process;
+
+    await this.muterApiController.muteProcess(pid);
+
+    process.muted = !muted;
+
+    let processTitle = mainWindowTitle || product || processName;
+
+    this.overlayWindowController.sendNotification({
+      title: processTitle,
+      description: process.muted ? 'Muted' : 'Unmuted',
+      icon,
+    });
+
+    this.statsController().updateStats({
+      processName,
+      processIcon: icon,
+      processTitle,
+    });
   }
 }
