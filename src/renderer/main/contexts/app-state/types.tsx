@@ -4,7 +4,6 @@ import type { ProcessesMap, StatsItem } from 'common/types';
 
 interface AppState {
   processes: ProcessesMap;
-  selectedProcesses: string[];
   processesSearch: string;
   stats: Record<string, StatsItem>;
 }
@@ -12,18 +11,15 @@ interface AppState {
 export interface IAppStateContext {
   appState: AppState;
   updateProcessesSearch: (newProcessesSearch: string) => void;
-  updateSelectedProcesses: (selectedProcess: string) => void;
 }
 
 export const defaultValue: IAppStateContext = {
   appState: {
     stats: {},
     processes: {},
-    selectedProcesses: [],
     processesSearch: '',
   },
-  updateProcessesSearch: () => {},
-  updateSelectedProcesses: () => {},
+  updateProcessesSearch: () => undefined,
 };
 
 export const AppStateContext = createContext<IAppStateContext>(defaultValue);

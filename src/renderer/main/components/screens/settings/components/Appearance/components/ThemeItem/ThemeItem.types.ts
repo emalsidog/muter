@@ -1,3 +1,5 @@
+import React from 'react';
+
 export interface Props {
   isSelected: boolean;
   isSystem: boolean;

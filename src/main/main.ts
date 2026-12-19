@@ -2,16 +2,16 @@
 
 import { app } from 'electron';
 
-app.commandLine.appendSwitch('enable-gpu-rasterization');
-app.commandLine.appendSwitch('enable-zero-copy');
-app.commandLine.appendSwitch('ignore-gpu-blocklist');
-
 import { isDebug } from './util';
 
 import { AppController } from './app/app.controller';
 import { ElevationController } from './elevation/elevation.controller';
 
 import { logger } from './logger';
+
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('enable-zero-copy');
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
 
 // Handle --create-task before anything else.
 // This instance was launched elevated by PowerShell runas — create the task and exit.

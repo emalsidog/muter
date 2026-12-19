@@ -19,7 +19,6 @@ export interface AppSettings {
   onStartup: boolean;
   startMinimized: boolean;
   keybindings: {
-    muteSelectedProcesses: string;
     muteCurrentActiveProcess: string;
   };
   overlay: {

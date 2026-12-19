@@ -1,32 +1,21 @@
 import { globalShortcut } from 'electron';
 
-import { store } from '../store';
-
 import { MuterApiController } from 'main/muter-api/muter-api.controller';
 import { AppStateController } from 'main/app-state/app-state.controller';
 import { StatsController } from 'main/stats/stats.controller';
 import { OverlayWindowController } from 'main/overlay-window/overlay-window.controller';
+
 import { Process } from 'common/types';
+
+import { store } from '../store';
 
 export class KeybindingsController {
   constructor(
     private appStateController: AppStateController,
     private muterApiController: MuterApiController,
     private overlayWindowController: OverlayWindowController,
-    private statsController: () => StatsController,
+    private statsController: StatsController,
   ) {}
-
-  unregisterMuteSelectedProcesses() {
-    const keybinding = store.get('settings').keybindings.muteSelectedProcesses;
-
-    if (!keybinding) {
-      return;
-    }
-
-    if (globalShortcut.isRegistered(keybinding)) {
-      globalShortcut.unregister(keybinding);
-    }
-  }
 
   unregisterMuteCurrentActiveProcess() {
     const keybinding =
@@ -38,34 +27,6 @@ export class KeybindingsController {
 
     if (globalShortcut.isRegistered(keybinding)) {
       globalShortcut.unregister(keybinding);
-    }
-  }
-
-  registerMuteSelectedProcesses() {
-    try {
-      const keybinding =
-        store.get('settings').keybindings.muteSelectedProcesses;
-
-      if (!keybinding) {
-        return;
-      }
-
-      if (globalShortcut.isRegistered(keybinding)) {
-        globalShortcut.unregister(keybinding);
-      }
-
-      globalShortcut.register(keybinding, async () => {
-        const processes = this.appStateController.get('processes');
-        const selectedProcesses = store.get('selectedProcesses');
-
-        Object.entries(processes).forEach(async ([processName, process]) => {
-          if (selectedProcesses.includes(processName)) {
-            await this.mute(process);
-          }
-        });
-      });
-    } catch (error) {
-      console.error(`Error during muting selected processes`, error);
     }
   }
 
@@ -97,7 +58,6 @@ export class KeybindingsController {
   }
 
   registerAll() {
-    this.registerMuteSelectedProcesses();
     this.registerMuteCurrentActiveProcess();
   }
 
@@ -112,7 +72,7 @@ export class KeybindingsController {
 
     process.muted = !muted;
 
-    let processTitle = mainWindowTitle || product || processName;
+    const processTitle = mainWindowTitle || product || processName;
 
     this.overlayWindowController.sendNotification({
       title: processTitle,
@@ -120,7 +80,7 @@ export class KeybindingsController {
       icon,
     });
 
-    this.statsController().updateStats({
+    this.statsController.updateStats({
       processName,
       processIcon: icon,
       processTitle,

@@ -1,5 +1,7 @@
 import { app, ipcMain } from 'electron';
 
+import { AppSettings, PreferredTheme } from 'common/types';
+
 import { store } from '../store';
 
 import { AppStateController } from '../app-state/app-state.controller';
@@ -8,7 +10,6 @@ import { KeybindingsController } from '../keybindings/keybindings.controller';
 import { OverlayWindowController } from '../overlay-window/overlay-window.controller';
 
 import { Channels } from './ipc.types';
-import { AppSettings, PreferredTheme } from 'common/types';
 
 import { getTitleBarOverlayOptions, getEffectiveTheme } from '../util';
 
@@ -32,10 +33,6 @@ export class IpcController {
       return store.get('settings');
     });
 
-    ipcMain.handle(Channels.GET_SELECTED_PROCESSES, () => {
-      return store.get('selectedProcesses');
-    });
-
     ipcMain.handle(Channels.GET_STATS, () => {
       return store.get('stats');
     });
@@ -45,19 +42,9 @@ export class IpcController {
     });
 
     ipcMain.handle(Channels.GET_EFFECTIVE_THEME, () => {
-      const preferredTheme = store.get('settings').preferredTheme;
+      const { preferredTheme } = store.get('settings');
       return getEffectiveTheme(preferredTheme);
     });
-
-    ipcMain.on(
-      Channels.SET_MUTE_SELECTED_PROCESSES_KEYBINDING,
-      (_e, newKey: string) => {
-        this.keybindingsController.unregisterMuteSelectedProcesses();
-        store.set('settings.keybindings.muteSelectedProcesses', newKey);
-        this.keybindingsController.registerMuteSelectedProcesses();
-        this.broadcastSettingsUpdate();
-      },
-    );
 
     ipcMain.on(
       Channels.SET_MUTE_CURRENT_ACTIVE_PROCESS_KEYBINDING,
@@ -84,10 +71,6 @@ export class IpcController {
         this.broadcastSettingsUpdate();
       },
     );
-
-    ipcMain.on(Channels.SET_SELECTED_PROCESSES, (_e, names: string[]) => {
-      store.set('selectedProcesses', names);
-    });
 
     ipcMain.on(Channels.SET_STARTUP_ENABLED, (_e, enabled: boolean) => {
       store.set('settings.onStartup', enabled);

@@ -1,5 +1,5 @@
 export function prepareILikeRegexp(pattern: string): RegExp {
-  const escaped = pattern.replace(/[-\/\\^$+?.()|[\]{}]/g, '\\$&');
+  const escaped = pattern.replace(/[-/\\^$+?.()|[\]{}]/g, '\\$&');
 
   const regexpPattern = `^${escaped.replace(/%/g, '.*')}$`;
 

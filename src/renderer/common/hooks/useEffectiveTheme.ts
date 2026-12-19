@@ -19,8 +19,8 @@ export function useEffectiveTheme() {
 
     const unsubscribe = ipcRenderer.on(
       Channels.EFFECTIVE_THEME_CHANGED,
-      (effectiveTheme) => {
-        set$effectiveTheme(effectiveTheme);
+      (theme) => {
+        set$effectiveTheme(theme);
       },
     );
 

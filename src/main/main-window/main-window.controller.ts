@@ -1,28 +1,26 @@
-import { app, BrowserWindow, nativeImage, nativeTheme, shell } from 'electron';
+import { BrowserWindow, nativeImage, shell } from 'electron';
 
 import { store } from '../store';
 
 import { AppStateController } from '../app-state/app-state.controller';
-import { KeybindingsController } from '../keybindings/keybindings.controller';
 
 import {
   getAssetPath,
-  getTitleBarOverlayOptions,
-  getPreloadPath,
-  resolveHtmlPath,
   getEffectiveTheme,
+  getPreloadPath,
+  getTitleBarOverlayOptions,
+  resolveHtmlPath,
 } from '../util';
 
 export class MainWindowController {
   mainWindow: BrowserWindow | null = null;
 
-  constructor(
-    private appStateController: AppStateController,
-    private keybindingController: KeybindingsController,
-  ) {}
+  onHidden?: () => void;
+
+  constructor(private appStateController: AppStateController) {}
 
   async create() {
-    const preferredTheme = store.get('settings').preferredTheme;
+    const { preferredTheme } = store.get('settings');
     const effectiveTheme = getEffectiveTheme(preferredTheme);
     const titleBarOverlayOptions = getTitleBarOverlayOptions(effectiveTheme);
 
@@ -78,25 +76,7 @@ export class MainWindowController {
       }
     });
 
-    this.mainWindow.on('minimize', () => {
-      this.keybindingController.registerAll();
-    });
-
-    this.mainWindow.on('hide', () => {
-      this.keybindingController.registerAll();
-    });
-  }
-
-  private installExtensions() {
-    const installer = require('electron-devtools-installer');
-    const forceDownload = !!process.env.UPGRADE_EXTENSIONS;
-    const extensions = ['REACT_DEVELOPER_TOOLS'];
-
-    return installer
-      .default(
-        extensions.map((name) => installer[name]),
-        forceDownload,
-      )
-      .catch(console.log);
+    this.mainWindow.on('minimize', () => this.onHidden?.());
+    this.mainWindow.on('hide', () => this.onHidden?.());
   }
 }

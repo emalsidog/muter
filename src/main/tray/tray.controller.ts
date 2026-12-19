@@ -18,9 +18,7 @@ export class TrayController {
   ) {}
 
   build(): Tray {
-    const trayIcon = nativeImage.createFromPath(
-      getAssetPath('icons/icon.ico'),
-    );
+    const trayIcon = nativeImage.createFromPath(getAssetPath('icons/icon.ico'));
 
     const tray = new Tray(trayIcon);
     const menu = Menu.buildFromTemplate(this.buildMenuTemplate());

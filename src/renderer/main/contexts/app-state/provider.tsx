@@ -14,17 +14,8 @@ import { AppStateContext } from './types';
 
 function AppStateProvider({ children }: PropsWithChildren) {
   const [processes, set$processes] = useState<ProcessesMap>({});
-  const [selectedProcesses, set$selectedProcesses] = useState<string[]>([]);
   const [stats, set$stats] = useState<Record<string, StatsItem>>({});
   const [processesSearch, set$processesSearch] = useState<string>('');
-
-  const getSelectedProcesses = async () => {
-    const selectedProcessesList = await ipcRenderer.invoke(
-      Channels.GET_SELECTED_PROCESSES,
-    );
-
-    set$selectedProcesses(selectedProcessesList);
-  };
 
   const getStats = async () => {
     const statsList = await ipcRenderer.invoke(Channels.GET_STATS);
@@ -40,27 +31,7 @@ function AppStateProvider({ children }: PropsWithChildren) {
     set$processesSearch(newProcessesSearch);
   }, []);
 
-  const updateSelectedProcesses = useCallback(
-    (processName: string) => {
-      let newSelectedProcesses: string[] = [];
-
-      if (selectedProcesses.includes(processName)) {
-        newSelectedProcesses = selectedProcesses.filter(
-          (selectedProcess) => selectedProcess !== processName,
-        );
-      } else {
-        newSelectedProcesses = [...selectedProcesses, processName];
-      }
-
-      set$selectedProcesses(newSelectedProcesses);
-
-      ipcRenderer.send(Channels.SET_SELECTED_PROCESSES, newSelectedProcesses);
-    },
-    [selectedProcesses],
-  );
-
   useEffect(() => {
-    getSelectedProcesses();
     getStats();
     getProcesses();
   }, []);
@@ -103,21 +74,12 @@ function AppStateProvider({ children }: PropsWithChildren) {
     () => ({
       appState: {
         processes,
-        selectedProcesses,
         processesSearch,
         stats,
       },
       updateProcessesSearch,
-      updateSelectedProcesses,
     }),
-    [
-      stats,
-      processes,
-      selectedProcesses,
-      processesSearch,
-      updateProcessesSearch,
-      updateSelectedProcesses,
-    ],
+    [stats, processes, processesSearch, updateProcessesSearch],
   );
 
   return (

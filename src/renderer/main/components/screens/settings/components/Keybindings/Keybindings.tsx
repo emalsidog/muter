@@ -8,7 +8,7 @@ function Keybindings() {
   const { appSettings, updateKeybinding } = useAppSettings();
 
   const handleFinishRecording =
-    (keybindingName: 'muteSelectedProcesses' | 'muteCurrentActiveProcess') =>
+    (keybindingName: 'muteCurrentActiveProcess') =>
     (keybindingValue: string) => {
       updateKeybinding(keybindingName, keybindingValue);
     };
@@ -18,15 +18,6 @@ function Keybindings() {
       <Typography variant="h6" fontWeight="bold">
         Keybindings
       </Typography>
-
-      <Stack gap="8px">
-        <Typography>Mute/Unmute selected processes</Typography>
-
-        <RecordKeybinding
-          value={appSettings.keybindings.muteSelectedProcesses}
-          onFinish={handleFinishRecording('muteSelectedProcesses')}
-        />
-      </Stack>
 
       <Stack gap="8px">
         <Typography>Mute/Unmute focused window</Typography>

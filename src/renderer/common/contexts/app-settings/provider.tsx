@@ -10,12 +10,11 @@ import { Channels } from 'main/ipc/ipc.types';
 import { ipcRenderer } from 'renderer/ipc-renderer';
 
 import type { PreferredTheme, AppSettings } from 'common/types';
-import { AppSettingsContext, defaultValue } from './types';
+import { DEFAULT_APP_SETTINGS } from 'common/constants';
+import { AppSettingsContext } from './types';
 
 function AppSettingsProvider({ children }: PropsWithChildren) {
-  const [settings, set$settings] = useState<AppSettings>(
-    defaultValue.appSettings,
-  );
+  const [settings, set$settings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
 
   const getSettings = async () => {
     const settingsObject = await ipcRenderer.invoke(Channels.GET_SETTINGS);
@@ -23,10 +22,7 @@ function AppSettingsProvider({ children }: PropsWithChildren) {
   };
 
   const updateKeybinding = useCallback(
-    (
-      name: 'muteSelectedProcesses' | 'muteCurrentActiveProcess',
-      value: string,
-    ) => {
+    (name: 'muteCurrentActiveProcess', value: string) => {
       const keys = value.split('+');
       const modifiers = ['Ctrl', 'Shift', 'Alt', 'Meta'];
       const allAreModifiers = keys.every((key) => modifiers.includes(key));
@@ -42,13 +38,6 @@ function AppSettingsProvider({ children }: PropsWithChildren) {
           [name]: value,
         },
       });
-
-      if (name === 'muteSelectedProcesses') {
-        ipcRenderer.send(
-          Channels.SET_MUTE_SELECTED_PROCESSES_KEYBINDING,
-          value,
-        );
-      }
 
       if (name === 'muteCurrentActiveProcess') {
         ipcRenderer.send(

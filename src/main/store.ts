@@ -5,14 +5,12 @@ import type { AppSettings, StatsItem } from 'common/types';
 import { DEFAULT_APP_SETTINGS } from 'common/constants';
 
 interface SettingsSchema {
-  selectedProcesses: string[];
   settings: AppSettings;
   stats: Record<string, StatsItem>;
 }
 
 export const store = new Store<SettingsSchema>({
   defaults: {
-    selectedProcesses: [],
     stats: {},
     settings: DEFAULT_APP_SETTINGS,
   },

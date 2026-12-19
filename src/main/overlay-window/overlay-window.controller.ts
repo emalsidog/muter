@@ -5,9 +5,9 @@ import { exec } from 'child_process';
 import { store } from 'main/store';
 import { Channels } from 'main/ipc/ipc.types';
 
+import type { Notification } from 'common/types';
 import { getPreloadPath, resolveHtmlPath } from '../util';
 
-import type { Notification } from 'common/types';
 import type {
   ElementBounds,
   ElementRegistration,
@@ -15,8 +15,11 @@ import type {
 
 export class OverlayWindowController {
   overlayWindow: BrowserWindow | null = null;
+
   private elements = new Map<string, ElementRegistration>();
+
   private currentlyOverId: string | null = null;
+
   private hoverPollInterval: ReturnType<typeof setInterval> | null = null;
 
   async create() {
@@ -72,6 +75,7 @@ export class OverlayWindowController {
       const { x, y } = screen.getCursorScreenPoint();
 
       let foundId: string | null = null;
+
       for (const [id, { bounds }] of this.elements) {
         if (
           x >= bounds.x &&
@@ -132,7 +136,9 @@ export class OverlayWindowController {
       exec(
         `reg add "${regKey}" /v "${exePath}" /t REG_SZ /d "GpuPreference=2;" /f`,
       );
-    } catch {}
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   private initListeners() {

@@ -19,12 +19,11 @@ const electronHandler = {
     once(channel: Channels, func: (...args: any[]) => void) {
       ipcRenderer.once(channel, (_event, ...args) => func(...args));
     },
-    invoke: (channel: Channels, data?: any) => ipcRenderer.invoke(channel, data),
+    invoke: (channel: Channels, data?: any) =>
+      ipcRenderer.invoke(channel, data),
     send: (channel: Channels, data?: any) => ipcRenderer.send(channel, data),
   },
 };
-
-console.log('Preload script is executing...');
 
 contextBridge.exposeInMainWorld('electron', electronHandler);
 
