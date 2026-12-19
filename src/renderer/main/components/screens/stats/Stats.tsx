@@ -8,7 +8,7 @@ import {
   TableCell,
   TableBody,
   Button,
-  Paper,
+  Box,
 } from '@mui/material';
 
 import { formatIsoDate } from 'renderer/main/utils/format-iso-data';
@@ -59,7 +59,7 @@ function Stats() {
     return (
       <TableContainer sx={{ borderRadius: '8px' }}>
         <Table size="medium">
-          <TableHead component={Paper}>
+          <TableHead component={Box}>
             <TableRow>
               <TableCell sx={{ fontSize: '1rem' }}>Process</TableCell>
               <TableCell sx={{ fontSize: '1rem' }}>Total Toggles</TableCell>
