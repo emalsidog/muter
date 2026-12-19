@@ -17,6 +17,7 @@ export interface MuterApiProcess {
   Product: string;
   Icon: string;
   Muted: boolean;
+  Volume: number;
 }
 
 export interface MuterApiActiveProcessData {

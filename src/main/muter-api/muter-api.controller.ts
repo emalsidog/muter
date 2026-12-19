@@ -106,6 +106,7 @@ export class MuterApiController {
         product: process.Product,
         icon: process.Icon,
         muted: process.Muted,
+        volume: process.Volume,
       };
 
       processes[process.ProcessName] = mappedProcess;
