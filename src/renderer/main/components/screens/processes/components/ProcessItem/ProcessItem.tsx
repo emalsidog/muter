@@ -8,7 +8,9 @@ function ProcessItem({ process }: Props) {
   const getPrimaryTitle = () => {
     return (
       <Box display="flex" alignItems="center" gap="8px">
-        <Typography>{process.product || process.processName}</Typography>
+        <Typography>
+          {process.product || process.processName} {`(${process.processName})`}
+        </Typography>
 
         {process.muted ? (
           <Typography fontWeight="bold" variant="subtitle2" color="primary">

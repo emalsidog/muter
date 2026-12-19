@@ -66,9 +66,9 @@ export class KeybindingsController {
   }
 
   private async mute(process: Process) {
-    const { pid, product, mainWindowTitle, processName, icon, muted } = process;
+    const { product, mainWindowTitle, processName, icon, muted } = process;
 
-    await this.muterApiController.muteProcess(pid);
+    await this.muterApiController.muteProcess(processName);
 
     process.muted = !muted;
 

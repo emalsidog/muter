@@ -38,19 +38,19 @@ export class MuterApiController {
         if (requestResolveFunction) {
           requestResolveFunction(response.Data);
           this.pendingRequests.delete(response.RequestId);
-          return;
+          // return;
         }
 
-        const notificationsEnabled =
-          store.get('settings').overlay.notifications.enabled;
+        // const notificationsEnabled =
+        //   store.get('settings').overlay.notifications.enabled;
 
-        if (response.Action === 'MEDIA_UPDATE' && notificationsEnabled) {
-          this.overlayWindowController.sendNotification({
-            title: response.Data.title,
-            description: response.Data.artist,
-            icon: response.Data.thumbnail,
-          });
-        }
+        // if (response.Action === 'MEDIA_UPDATE' && notificationsEnabled) {
+        //   this.overlayWindowController.sendNotification({
+        //     title: response.Data.title,
+        //     description: response.Data.artist,
+        //     icon: response.Data.thumbnail,
+        //   });
+        // }
       } catch (error) {
         console.error('MuterApi JSON Parse Error:', error);
         console.error('Problematic line:', line);
@@ -114,11 +114,11 @@ export class MuterApiController {
     return processes;
   }
 
-  async muteProcess(processPid: number): Promise<void> {
-    await this.sendCommand(`MUTE_PROCESS ${processPid}`);
+  async muteProcess(processName: string): Promise<void> {
+    await this.sendCommand(`MUTE_PROCESS ${processName}`);
   }
 
-  async subscribeToMedia(): Promise<void> {
-    await this.sendCommand('SUBSCRIBE_MEDIA');
-  }
+  // async subscribeToMedia(): Promise<void> {
+  //   await this.sendCommand('SUBSCRIBE_MEDIA');
+  // }
 }

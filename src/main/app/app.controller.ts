@@ -69,7 +69,7 @@ export class AppController {
 
       await app.whenReady();
       await this.processesController.start();
-      await this.muterApiController.subscribeToMedia();
+      // await this.muterApiController.subscribeToMedia();
 
       const settings = store.get('settings');
       if (settings.overlay.enabled) {
