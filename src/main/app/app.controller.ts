@@ -1,5 +1,6 @@
 import { app } from 'electron';
 
+import { OverlayWindowController } from 'main/overlay-window/overlay-window.controller';
 import { IpcController } from '../ipc/ipc.controller';
 import { MainWindowController } from '../main-window/main-window.controller';
 import { MuterApiController } from '../muter-api/muter-api.controller';
@@ -10,39 +11,50 @@ import { TrayController } from '../tray/tray.controller';
 import { ProcessesController } from '../interval/processes.controller';
 import { StatsController } from '../stats/stats.controller';
 
-import { settingsStore } from '../store';
+import { store } from '../store';
 
 export class AppController {
   private appStateController = new AppStateController();
-  private muterApiController = new MuterApiController();
+
+  private overlayWindowController = new OverlayWindowController();
+
+  private muterApiController = new MuterApiController(
+    this.overlayWindowController,
+  );
+
+  private mainWindowController = new MainWindowController(
+    this.appStateController,
+  );
+
+  private statsController = new StatsController(this.mainWindowController);
+
   private keybindingsController = new KeybindingsController(
     this.appStateController,
     this.muterApiController,
-    (): StatsController => this.statsController,
+    this.overlayWindowController,
+    this.statsController,
   );
-  private mainWindowController = new MainWindowController(
-    this.appStateController,
-    this.keybindingsController,
-  );
-  private statsController = new StatsController(
-    (): MainWindowController => this.mainWindowController,
-  );
+
   private nativeThemeController = new NativeThemeController(
     this.mainWindowController,
   );
+
   private trayController = new TrayController(
     this.appStateController,
     this.mainWindowController,
   );
+
   private processesController = new ProcessesController(
     this.muterApiController,
     this.appStateController,
     this.mainWindowController,
   );
+
   private ipcController = new IpcController(
     this.appStateController,
     this.mainWindowController,
     this.keybindingsController,
+    this.overlayWindowController,
   );
 
   async init() {
@@ -51,10 +63,18 @@ export class AppController {
     app.on('activate', () => this.onActivate());
 
     try {
+      this.mainWindowController.onHidden = () => {
+        this.keybindingsController.registerAll();
+      };
+
       await app.whenReady();
-
       await this.processesController.start();
+      // await this.muterApiController.subscribeToMedia();
 
+      const settings = store.get('settings');
+      if (settings.overlay.enabled) {
+        this.overlayWindowController.create();
+      }
       this.keybindingsController.registerAll();
       this.ipcController.init();
       this.trayController.build();
@@ -67,7 +87,7 @@ export class AppController {
   }
 
   private handleInitialVisibility() {
-    const settings = settingsStore.get('settings');
+    const settings = store.get('settings');
 
     if (!settings.startMinimized) {
       this.mainWindowController.create();

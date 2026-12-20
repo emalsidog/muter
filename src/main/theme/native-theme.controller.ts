@@ -1,8 +1,9 @@
 import { nativeTheme } from 'electron';
 
-import { settingsStore } from '../store';
+import { Channels } from 'main/ipc/ipc.types';
+import { store } from '../store';
 
-import { getTitleBarOverlayOptions } from '../util';
+import { getEffectiveTheme, getTitleBarOverlayOptions } from '../util';
 
 import { MainWindowController } from '../main-window/main-window.controller';
 
@@ -11,15 +12,21 @@ export class NativeThemeController {
 
   init() {
     nativeTheme.on('updated', () => {
-      const preferredTheme = settingsStore.get('settings.preferredTheme');
-      const mainWindow = this.mainWindowController.mainWindow;
+      const { preferredTheme } = store.get('settings');
+      const { mainWindow } = this.mainWindowController;
+      const effectiveTheme = getEffectiveTheme(preferredTheme);
 
       if (preferredTheme === 'system') {
         const titleBarOverlayOptions =
-          getTitleBarOverlayOptions(preferredTheme);
+          getTitleBarOverlayOptions(effectiveTheme);
 
         mainWindow?.setTitleBarOverlay(titleBarOverlayOptions);
       }
+
+      mainWindow?.webContents.send(
+        Channels.EFFECTIVE_THEME_CHANGED,
+        effectiveTheme,
+      );
     });
   }
 }

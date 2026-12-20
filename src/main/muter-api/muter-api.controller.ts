@@ -1,11 +1,12 @@
 import { spawn } from 'child_process';
 import { randomUUID } from 'crypto';
 import readline from 'readline';
-// import { logger } from 'main/logger';
 
+import { OverlayWindowController } from 'main/overlay-window/overlay-window.controller';
+import { store } from 'main/store';
+
+import type { Process, ProcessesMap } from 'common/types';
 import { getMuterApiPath } from './muter-api.util';
-
-import type { Process, ProcessesMap } from '../../common/types';
 import type {
   MuterApiActiveProcessData,
   MuterApiCommand,
@@ -20,7 +21,7 @@ export class MuterApiController {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
-  constructor() {
+  constructor(private overlayWindowController: OverlayWindowController) {
     const rl = readline.createInterface({
       input: this.muterApiProcess.stdout,
       terminal: false,
@@ -37,7 +38,19 @@ export class MuterApiController {
         if (requestResolveFunction) {
           requestResolveFunction(response.Data);
           this.pendingRequests.delete(response.RequestId);
+          // return;
         }
+
+        // const notificationsEnabled =
+        //   store.get('settings').overlay.notifications.enabled;
+
+        // if (response.Action === 'MEDIA_UPDATE' && notificationsEnabled) {
+        //   this.overlayWindowController.sendNotification({
+        //     title: response.Data.title,
+        //     description: response.Data.artist,
+        //     icon: response.Data.thumbnail,
+        //   });
+        // }
       } catch (error) {
         console.error('MuterApi JSON Parse Error:', error);
         console.error('Problematic line:', line);
@@ -46,7 +59,7 @@ export class MuterApiController {
 
     // Capture C# Errors (Console.Error.WriteLine in C#)
     this.muterApiProcess.stderr.on('data', (data) => {
-      console.warn(`MuterApi Log: ${data.toString()}`);
+      console.error(`MuterApi Log: ${data.toString()}`);
     });
 
     // Handle unexpected process exit
@@ -66,7 +79,7 @@ export class MuterApiController {
         Action: action,
       };
 
-      this.muterApiProcess.stdin.write(JSON.stringify(command) + '\n');
+      this.muterApiProcess.stdin.write(`${JSON.stringify(command)}\n`);
     });
   }
 
@@ -85,7 +98,7 @@ export class MuterApiController {
 
     const processes: ProcessesMap = {};
 
-    for (const process of muterApiResponse.processes) {
+    muterApiResponse.processes.forEach((process) => {
       const mappedProcess: Process = {
         pid: process.Id,
         processName: process.ProcessName,
@@ -93,10 +106,11 @@ export class MuterApiController {
         product: process.Product,
         icon: process.Icon,
         muted: process.Muted,
+        volume: process.Volume,
       };
 
       processes[process.ProcessName] = mappedProcess;
-    }
+    });
 
     return processes;
   }
@@ -104,4 +118,8 @@ export class MuterApiController {
   async muteProcess(processName: string): Promise<void> {
     await this.sendCommand(`MUTE_PROCESS ${processName}`);
   }
+
+  // async subscribeToMedia(): Promise<void> {
+  //   await this.sendCommand('SUBSCRIBE_MEDIA');
+  // }
 }

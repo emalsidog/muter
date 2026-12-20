@@ -18,7 +18,7 @@ export class ProcessesController extends IntervalController {
     const processes = await this.muterApiController.getProcessesList();
     this.appStateController.set('processes', processes);
 
-    const mainWindow = this.mainWindowController.mainWindow;
+    const { mainWindow } = this.mainWindowController;
 
     if (mainWindow) {
       mainWindow.webContents.send(Channels.PROCESSES_UPDATE, processes);
