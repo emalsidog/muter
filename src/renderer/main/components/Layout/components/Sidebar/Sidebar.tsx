@@ -3,6 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { Box, List, Toolbar, Typography } from '@mui/material';
+import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+
+import { ipcRenderer } from 'renderer/ipc-renderer';
+import { Channels } from 'main/ipc/ipc.types';
+
+import { useUpdateVersion } from 'renderer/main/hooks/use-update-version.hook';
 
 import { Drawer } from './Sidebar.styled';
 import SidebarItem from './components/SidebarItem/SidebarItem';
@@ -10,6 +16,7 @@ import SidebarItem from './components/SidebarItem/SidebarItem';
 import { NAV_ITEMS } from './Sidebar.constants';
 
 function Sidebar() {
+  const updateVersion = useUpdateVersion();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -24,7 +31,7 @@ function Sidebar() {
     navigate(path);
   };
 
-  const getAppVersion = () => {
+  const getAppCurrentVersion = () => {
     const channel = APP_VERSION.split('-')[1]?.split('.')[0] ?? 'stable';
     return `${channel} ${APP_VERSION}`;
   };
@@ -49,6 +56,17 @@ function Sidebar() {
             />
           );
         })}
+
+        {updateVersion && (
+          <SidebarItem
+            displayText={open}
+            title={`Update to ${updateVersion}`}
+            link="_update"
+            selected={false}
+            onClick={() => ipcRenderer.send(Channels.INSTALL_UPDATE)}
+            Icon={<SystemUpdateAltIcon color="primary" />}
+          />
+        )}
       </List>
 
       <Box sx={{ marginTop: 'auto', padding: '12px' }}>
@@ -63,7 +81,7 @@ function Sidebar() {
               transition={{ duration: 0.2 }}
             >
               <Typography fontSize="10px" color="textSecondary">
-                {getAppVersion()}
+                {getAppCurrentVersion()}
               </Typography>
             </motion.div>
           ) : null}
