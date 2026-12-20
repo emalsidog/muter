@@ -24,4 +24,8 @@ export enum Channels {
 
   EFFECTIVE_THEME_CHANGED = 'effective-theme-changed',
   GET_EFFECTIVE_THEME = 'get-effective-theme',
+
+  UPDATE_READY = 'update-ready',
+  GET_UPDATE_VERSION = 'get-update-version',
+  INSTALL_UPDATE = 'install-update',
 }

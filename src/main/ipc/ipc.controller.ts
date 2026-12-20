@@ -8,6 +8,7 @@ import { AppStateController } from '../app-state/app-state.controller';
 import { MainWindowController } from '../main-window/main-window.controller';
 import { KeybindingsController } from '../keybindings/keybindings.controller';
 import { OverlayWindowController } from '../overlay-window/overlay-window.controller';
+import { UpdaterController } from 'main/updater/updater.controller';
 
 import { Channels } from './ipc.types';
 
@@ -19,6 +20,7 @@ export class IpcController {
     private mainWindowController: MainWindowController,
     private keybindingsController: KeybindingsController,
     private overlayWindowController: OverlayWindowController,
+    private updaterController: UpdaterController,
   ) {}
 
   private broadcastSettingsUpdate() {
@@ -44,6 +46,10 @@ export class IpcController {
     ipcMain.handle(Channels.GET_EFFECTIVE_THEME, () => {
       const { preferredTheme } = store.get('settings');
       return getEffectiveTheme(preferredTheme);
+    });
+
+    ipcMain.handle(Channels.GET_UPDATE_VERSION, () => {
+      return this.appStateController.get('updateVersion');
     });
 
     ipcMain.on(
@@ -143,5 +149,9 @@ export class IpcController {
         this.broadcastSettingsUpdate();
       },
     );
+
+    ipcMain.on(Channels.INSTALL_UPDATE, () => {
+      this.updaterController.install();
+    });
   }
 }

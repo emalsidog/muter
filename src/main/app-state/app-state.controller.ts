@@ -5,6 +5,7 @@ export class AppStateController {
     keyBindsEnabled: true,
     isQuitting: false,
     processes: {},
+    updateVersion: null,
   };
 
   set<K extends keyof State>(key: K, value: State[K]): void {
