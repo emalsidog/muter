@@ -61,6 +61,7 @@ export class AppController {
     app.on('before-quit', () => this.onBeforeQuit());
     app.on('second-instance', () => this.onSecondInstance());
     app.on('activate', () => this.onActivate());
+    app.on('will-quit', () => this.muterApiController.dispose());
 
     try {
       this.mainWindowController.onHidden = () => {
