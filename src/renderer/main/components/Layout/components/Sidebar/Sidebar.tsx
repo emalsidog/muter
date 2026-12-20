@@ -24,6 +24,11 @@ function Sidebar() {
     navigate(path);
   };
 
+  const getAppVersion = () => {
+    const channel = APP_VERSION.split('-')[1]?.split('.')[0] ?? 'stable';
+    return `${channel} ${APP_VERSION}`;
+  };
+
   return (
     <Drawer variant="permanent" open={open}>
       <Toolbar />
@@ -58,7 +63,7 @@ function Sidebar() {
               transition={{ duration: 0.2 }}
             >
               <Typography fontSize="10px" color="textSecondary">
-                stable 1.4.0
+                {getAppVersion()}
               </Typography>
             </motion.div>
           ) : null}

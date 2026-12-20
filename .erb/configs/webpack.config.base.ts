@@ -6,7 +6,7 @@ import path from 'path';
 import webpack from 'webpack';
 import TsconfigPathsPlugins from 'tsconfig-paths-webpack-plugin';
 import webpackPaths from './webpack.paths';
-import { dependencies as externals } from '../../release/app/package.json';
+import { dependencies as externals, version } from '../../release/app/package.json';
 
 const configuration: webpack.Configuration = {
   externals: [...Object.keys(externals || {})],
@@ -53,7 +53,10 @@ const configuration: webpack.Configuration = {
     ],
   },
 
-  plugins: [new webpack.EnvironmentPlugin({ NODE_ENV: 'production' })],
+  plugins: [
+    new webpack.EnvironmentPlugin({ NODE_ENV: 'production' }),
+    new webpack.DefinePlugin({ APP_VERSION: JSON.stringify(version) })
+  ],
 };
 
 export default configuration;
