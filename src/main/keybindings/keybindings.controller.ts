@@ -7,6 +7,8 @@ import { OverlayWindowController } from 'main/overlay-window/overlay-window.cont
 
 import { Process } from 'common/types';
 
+import { getProcessTitle } from 'common/util/get-process-title.util';
+
 import { store } from '../store';
 
 export class KeybindingsController {
@@ -66,13 +68,13 @@ export class KeybindingsController {
   }
 
   private async mute(process: Process) {
-    const { product, mainWindowTitle, processName, icon, muted } = process;
+    const { processName, icon, muted } = process;
 
     await this.muterApiController.muteProcess(processName);
 
     process.muted = !muted;
 
-    const processTitle = mainWindowTitle || product || processName;
+    const processTitle = getProcessTitle(process);
 
     this.overlayWindowController.sendNotification({
       title: processTitle,

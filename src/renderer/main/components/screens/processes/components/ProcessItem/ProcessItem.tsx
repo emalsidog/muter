@@ -2,13 +2,15 @@ import { Box, ListItemText, Stack, Typography } from '@mui/material';
 
 import ProcessIcon from 'renderer/common/components/ProcessIcon/ProcessIcon';
 
+import { getProcessTitle } from 'common/util/get-process-title.util';
+
 import { Props } from './ProcessItem.types';
 
 function ProcessItem({ process }: Props) {
   const getPrimaryTitle = () => {
     return (
       <Box display="flex" alignItems="center" gap="8px">
-        <Typography>{process.product || process.processName}</Typography>
+        <Typography>{getProcessTitle(process)}</Typography>
 
         {process.muted ? (
           <Typography fontWeight="bold" variant="subtitle2" color="primary">
