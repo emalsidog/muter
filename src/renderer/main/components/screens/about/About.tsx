@@ -8,14 +8,11 @@ import PageHeading from '../../PageHeading/PageHeading';
 
 import { LINKS } from './About.constants';
 
+import { getAppCurrentVersion } from 'renderer/main/utils/get-app-current-version';
+
 import logo from 'assets/icons/128x128.png';
 
 function About() {
-  const getAppCurrentVersion = () => {
-    const channel = APP_VERSION.split('-')[1]?.split('.')[0] ?? 'stable';
-    return `${channel} ${APP_VERSION}`;
-  };
-
   return (
     <Stack flex={1} direction="column" gap="8px" sx={{ userSelect: 'none' }}>
       <PageHeading
@@ -54,7 +51,7 @@ function About() {
               return (
                 <Link
                   style={{ all: 'unset', cursor: 'pointer' }}
-                  to={link.link}
+                  to={link.url}
                   target="_blank"
                 >
                   <Stack

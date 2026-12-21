@@ -19,6 +19,7 @@ export class UpdaterController {
     if (!app.isPackaged) return;
 
     autoUpdater.logger = logger;
+    autoUpdater.autoInstallOnAppQuit = false;
 
     autoUpdater.on('error', (error) => logger.error('Update failed', error));
     autoUpdater.on('update-downloaded', ({ version }) => {
@@ -26,7 +27,7 @@ export class UpdaterController {
     });
 
     this.check();
-    this.intervalId = setInterval(() => this.check(), 10000);
+    this.intervalId = setInterval(() => this.check(), 4 * 60 * 60 * 1000);
   }
 
   install() {
