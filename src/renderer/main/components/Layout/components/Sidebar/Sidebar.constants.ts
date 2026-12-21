@@ -2,6 +2,7 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import MemoryOutlinedIcon from '@mui/icons-material/MemoryOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export const drawerWidth = 240;
 
@@ -25,5 +26,10 @@ export const NAV_ITEMS = [
     title: 'Settings',
     link: '/settings',
     icon: SettingsOutlinedIcon,
+  },
+  {
+    title: 'About',
+    link: '/about',
+    icon: InfoOutlinedIcon,
   },
 ];

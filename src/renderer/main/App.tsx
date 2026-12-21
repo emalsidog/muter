@@ -7,6 +7,7 @@ import AppStateProvider from './contexts/app-state/provider';
 import Processes from './components/screens/processes/Processes';
 import Settings from './components/screens/settings/Settings';
 import Stats from './components/screens/stats/Stats';
+import About from './components/screens/about/About';
 import Layout from './components/Layout/Layout';
 
 const theme = createTheme({
@@ -29,6 +30,7 @@ export default function App() {
                 <Route index element={<Processes />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="stats" element={<Stats />} />
+                <Route path="about" element={<About />} />
               </Route>
             </Routes>
           </Router>

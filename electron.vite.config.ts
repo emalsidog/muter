@@ -8,6 +8,7 @@ const alias = {
   main: resolve(__dirname, 'src/main'),
   common: resolve(__dirname, 'src/common'),
   renderer: resolve(__dirname, 'src/renderer'),
+  assets: resolve(__dirname, 'assets'),
 };
 
 export default defineConfig({

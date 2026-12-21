@@ -11,7 +11,6 @@ function Container({ children }: React.PropsWithChildren) {
       maxHeight={height - 200}
       height="100vh"
       sx={(theme) => ({
-        paddingRight: '12px',
         overflowY: 'auto',
         '&::-webkit-scrollbar': {
           width: 8,

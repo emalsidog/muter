@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 
-import { Box, List, Toolbar, Typography } from '@mui/material';
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+import { List, Toolbar } from '@mui/material';
 
-import { ipcRenderer } from 'renderer/ipc-renderer';
 import { Channels } from 'main/ipc/ipc.types';
+import { ipcRenderer } from 'renderer/ipc-renderer';
 
 import { useUpdateVersion } from 'renderer/main/hooks/use-update-version.hook';
 
@@ -31,11 +30,6 @@ function Sidebar() {
     navigate(path);
   };
 
-  const getAppCurrentVersion = () => {
-    const channel = APP_VERSION.split('-')[1]?.split('.')[0] ?? 'stable';
-    return `${channel} ${APP_VERSION}`;
-  };
-
   return (
     <Drawer variant="permanent" open={open}>
       <Toolbar />
@@ -56,8 +50,10 @@ function Sidebar() {
             />
           );
         })}
+      </List>
 
-        {updateVersion && (
+      {updateVersion && (
+        <List sx={{ marginTop: 'auto' }}>
           <SidebarItem
             displayText={open}
             title={`Update to ${updateVersion}`}
@@ -66,27 +62,8 @@ function Sidebar() {
             onClick={() => ipcRenderer.send(Channels.INSTALL_UPDATE)}
             Icon={<SystemUpdateAltIcon color="primary" />}
           />
-        )}
-      </List>
-
-      <Box sx={{ marginTop: 'auto', padding: '12px' }}>
-        <AnimatePresence mode="popLayout">
-          {open ? (
-            <motion.div
-              key="version"
-              layout
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Typography fontSize="10px" color="textSecondary">
-                {getAppCurrentVersion()}
-              </Typography>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </Box>
+        </List>
+      )}
     </Drawer>
   );
 }
