@@ -1,14 +1,13 @@
-/* eslint import/prefer-default-export: off */
-import { URL } from 'url';
+// resolve-html-path.ts
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 export const resolveHtmlPath = (htmlFileName: string) => {
-  if (process.env.NODE_ENV === 'development') {
-    const port = process.env.PORT || 1212;
-    const url = new URL(`http://localhost:${port}`);
-    url.pathname = htmlFileName;
-    return url.href;
+  const devServerUrl = process.env.ELECTRON_RENDERER_URL;
+
+  if (devServerUrl) {
+    return `${devServerUrl}/${htmlFileName}`;
   }
 
-  return `file://${path.resolve(__dirname, '../renderer/', htmlFileName)}`;
+  return pathToFileURL(path.join(__dirname, '../renderer', htmlFileName)).href;
 };

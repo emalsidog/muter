@@ -1,5 +1,3 @@
-export const isDebug = () => {
-  return (
-    process.env.NODE_ENV === 'development' || process.env.DEBUG_PROD === 'true'
-  );
-};
+import { app } from 'electron';
+
+export const isDebug = () => !app.isPackaged;

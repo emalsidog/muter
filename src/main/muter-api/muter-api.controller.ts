@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 import readline from 'readline';
 
 import { OverlayWindowController } from 'main/overlay-window/overlay-window.controller';
-import { store } from 'main/store';
+// import { store } from 'main/store';
 
 import type { Process, ProcessesMap } from 'common/types';
 import { getMuterApiPath } from './muter-api.util';
@@ -117,6 +117,10 @@ export class MuterApiController {
 
   async muteProcess(processName: string): Promise<void> {
     await this.sendCommand(`MUTE_PROCESS ${processName}`);
+  }
+
+  dispose(): void {
+    this.muterApiProcess.kill(); 
   }
 
   // async subscribeToMedia(): Promise<void> {

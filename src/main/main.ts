@@ -1,5 +1,3 @@
-/* eslint global-require: off, no-console: off, promise/always-return: off */
-
 import { app } from 'electron';
 
 import { isDebug } from './util';
@@ -28,16 +26,20 @@ if (!gotTheLock) {
 }
 
 if (process.env.NODE_ENV === 'production') {
-  const sourceMapSupport = require('source-map-support');
-  sourceMapSupport.install();
+  app.setAppUserModelId('org.erb.Muter');
 }
 
 if (isDebug()) {
-  require('electron-debug').default();
+  app.setAppUserModelId('org.erb.Muter');
 }
 
 const main = async () => {
   try {
+    if (isDebug()) {
+      const { default: electronDebug } = await import('electron-debug');
+      electronDebug();
+    }
+
     await app.whenReady();
 
     if (!isDebug() && !ElevationController.isElevated()) {

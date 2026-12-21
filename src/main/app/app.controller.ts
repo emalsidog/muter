@@ -12,6 +12,7 @@ import { ProcessesController } from '../interval/processes.controller';
 import { StatsController } from '../stats/stats.controller';
 
 import { store } from '../store';
+import { UpdaterController } from 'main/updater/updater.controller';
 
 export class AppController {
   private appStateController = new AppStateController();
@@ -50,17 +51,24 @@ export class AppController {
     this.mainWindowController,
   );
 
+  private updaterController = new UpdaterController(
+    this.appStateController,
+    this.mainWindowController,
+  );
+
   private ipcController = new IpcController(
     this.appStateController,
     this.mainWindowController,
     this.keybindingsController,
     this.overlayWindowController,
+    this.updaterController,
   );
 
   async init() {
     app.on('before-quit', () => this.onBeforeQuit());
     app.on('second-instance', () => this.onSecondInstance());
     app.on('activate', () => this.onActivate());
+    app.on('will-quit', () => this.muterApiController.dispose());
 
     try {
       this.mainWindowController.onHidden = () => {
@@ -81,6 +89,8 @@ export class AppController {
       this.nativeThemeController.init();
 
       this.handleInitialVisibility();
+
+      this.updaterController.init();
     } catch (error) {
       console.error(`Error initializing app`, error);
     }
