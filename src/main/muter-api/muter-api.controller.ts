@@ -2,9 +2,6 @@ import { spawn } from 'child_process';
 import { randomUUID } from 'crypto';
 import readline from 'readline';
 
-import { OverlayWindowController } from 'main/overlay-window/overlay-window.controller';
-// import { store } from 'main/store';
-
 import type { Process, ProcessesMap } from 'common/types';
 import { getMuterApiPath } from './muter-api.util';
 import type {
@@ -12,16 +9,17 @@ import type {
   MuterApiCommand,
   MuterApiProcessesListData,
   MuterApiResponse,
+  Deferred,
 } from './muter-api.types';
 
 export class MuterApiController {
-  private pendingRequests = new Map();
+  private pendingRequests = new Map<string, Deferred<any>>();
 
   private muterApiProcess = spawn(getMuterApiPath(), [], {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
-  constructor(private overlayWindowController: OverlayWindowController) {
+  constructor() {
     const rl = readline.createInterface({
       input: this.muterApiProcess.stdout,
       terminal: false,
@@ -30,27 +28,23 @@ export class MuterApiController {
     rl.on('line', (line) => {
       try {
         const response = JSON.parse(line) as MuterApiResponse;
+        if (!response) return;
 
-        const requestResolveFunction = this.pendingRequests.get(
-          response.RequestId,
-        );
+        const pendingRequest = this.pendingRequests.get(response.RequestId);
+        if (!pendingRequest) return;
 
-        if (requestResolveFunction) {
-          requestResolveFunction(response.Data);
-          this.pendingRequests.delete(response.RequestId);
-          // return;
+        if (response.Status === 'SUCCESS') {
+          pendingRequest.resolve(response.Data);
+        } else {
+          pendingRequest.reject(
+            new Error(
+              response.Data?.error ?? `Unexpected status: ${response.Status}`,
+            ),
+          );
         }
 
-        // const notificationsEnabled =
-        //   store.get('settings').overlay.notifications.enabled;
-
-        // if (response.Action === 'MEDIA_UPDATE' && notificationsEnabled) {
-        //   this.overlayWindowController.sendNotification({
-        //     title: response.Data.title,
-        //     description: response.Data.artist,
-        //     icon: response.Data.thumbnail,
-        //   });
-        // }
+        this.pendingRequests.delete(response.RequestId);
+        clearTimeout(pendingRequest.timer);
       } catch (error) {
         console.error('MuterApi JSON Parse Error:', error);
         console.error('Problematic line:', line);
@@ -65,19 +59,39 @@ export class MuterApiController {
     // Handle unexpected process exit
     this.muterApiProcess.on('exit', (code) => {
       console.error(`MuterApi process exited with code ${code}`);
+
+      this.pendingRequests.forEach((pendingRequest) => {
+        clearTimeout(pendingRequest.timer);
+        pendingRequest.reject(new Error('MuterApi exited'));
+      });
+
+      this.pendingRequests.clear();
     });
   }
 
-  private async sendCommand(action: string) {
+  private async sendCommand(action: string, args?: Record<string, string>) {
     const requestId = randomUUID();
 
-    return new Promise((resolve) => {
-      this.pendingRequests.set(requestId, resolve);
-
+    return new Promise((resolve, reject) => {
       const command: MuterApiCommand = {
         RequestId: requestId,
         Action: action,
+        Args: args,
       };
+
+      const timer = setTimeout(() => {
+        this.pendingRequests.delete(requestId);
+
+        reject(
+          new Error(`Timeout: RequestId: ${requestId}, Action: ${action}`),
+        );
+      }, 5000);
+
+      this.pendingRequests.set(requestId, {
+        resolve,
+        reject,
+        timer,
+      });
 
       this.muterApiProcess.stdin.write(`${JSON.stringify(command)}\n`);
     });
@@ -116,14 +130,10 @@ export class MuterApiController {
   }
 
   async muteProcess(processName: string): Promise<void> {
-    await this.sendCommand(`MUTE_PROCESS ${processName}`);
+    await this.sendCommand('MUTE_PROCESS', { processName });
   }
 
   dispose(): void {
-    this.muterApiProcess.kill(); 
+    this.muterApiProcess.kill();
   }
-
-  // async subscribeToMedia(): Promise<void> {
-  //   await this.sendCommand('SUBSCRIBE_MEDIA');
-  // }
 }

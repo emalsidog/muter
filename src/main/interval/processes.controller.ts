@@ -15,13 +15,17 @@ export class ProcessesController extends IntervalController {
   }
 
   protected async onTick(): Promise<void> {
-    const processes = await this.muterApiController.getProcessesList();
-    this.appStateController.set('processes', processes);
+    try {
+      const processes = await this.muterApiController.getProcessesList();
+      this.appStateController.set('processes', processes);
 
-    const { mainWindow } = this.mainWindowController;
+      const { mainWindow } = this.mainWindowController;
 
-    if (mainWindow) {
-      mainWindow.webContents.send(Channels.PROCESSES_UPDATE, processes);
+      if (mainWindow) {
+        mainWindow.webContents.send(Channels.PROCESSES_UPDATE, processes);
+      }
+    } catch (error) {
+      console.error(error);
     }
   }
 }

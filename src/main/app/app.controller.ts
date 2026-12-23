@@ -19,9 +19,7 @@ export class AppController {
 
   private overlayWindowController = new OverlayWindowController();
 
-  private muterApiController = new MuterApiController(
-    this.overlayWindowController,
-  );
+  private muterApiController = new MuterApiController();
 
   private mainWindowController = new MainWindowController(
     this.appStateController,

@@ -46,12 +46,17 @@ export class KeybindingsController {
       }
 
       globalShortcut.register(keybinding, async () => {
-        const activeProcess = await this.muterApiController.getActiveProcess();
-        const processes = this.appStateController.get('processes');
+        try {
+          const activeProcess =
+            await this.muterApiController.getActiveProcess();
+          const processes = this.appStateController.get('processes');
 
-        if (Object.keys(processes).includes(activeProcess.processName)) {
-          const process = processes[activeProcess.processName];
-          await this.mute(process);
+          if (Object.keys(processes).includes(activeProcess.processName)) {
+            const process = processes[activeProcess.processName];
+            await this.mute(process);
+          }
+        } catch (error) {
+          console.error(error);
         }
       });
     } catch (error) {

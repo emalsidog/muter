@@ -1,6 +1,7 @@
 export interface MuterApiCommand {
   RequestId: string;
   Action: string;
+  Args?: Record<string, string>;
 }
 
 export interface MuterApiResponse {
@@ -26,4 +27,10 @@ export interface MuterApiActiveProcessData {
 
 export interface MuterApiProcessesListData {
   processes: MuterApiProcess[];
+}
+
+export interface Deferred<T = any> {
+  resolve: (value: T | PromiseLike<T>) => void;
+  reject: (reason?: unknown) => void;
+  timer: NodeJS.Timeout;
 }
